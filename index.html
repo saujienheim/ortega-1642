@@ -136,6 +136,11 @@
       radial-gradient(120% 90% at 8% 78%,rgba(9,16,27,.72) 0%,rgba(9,16,27,0) 62%);
   }
   .hero-in{display:flex;align-items:flex-end;min-height:clamp(520px,80svh,780px);padding-top:clamp(38px,7vw,64px);padding-bottom:clamp(64px,9vw,96px)}
+  /* 모바일: 첫 화면(스크롤 0)에서 통계 카드가 우하단 FAB·하단 바 뒤에 걸리지 않도록
+     히어로가 하단 바 위까지 내려오고(통계 카드는 하단 바 뒤 → 스크롤 시 등장), 카드는 FAB 위쪽에 머문다 */
+  @media (max-width:899px){
+    .hero-in{min-height:calc(100svh - 92px);padding-bottom:162px}
+  }
   .hero-card{
     width:min(100%,560px);padding:clamp(22px,3.4vw,34px);
     background:linear-gradient(158deg,rgba(11,20,33,.93) 0%,rgba(11,20,33,.74) 100%);
@@ -205,6 +210,8 @@
     .stat:first-child{border-left:0}
     .stat span{font-size:12px}
   }
+  /* 모바일: 통계 카드가 히어로 아래에서 -38px만 겹쳐 올라와 하단 바 뒤에 정확히 숨는다 */
+  @media (max-width:899px){.statbar{margin-top:-38px}}
 
   /* ── section shell ───────────────────────── */
   .sec{padding:clamp(56px,8.6vw,104px) 0}
@@ -496,10 +503,10 @@
     border-top:1px solid rgba(201,164,92,.3);
     -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
   }
-  .dock .btn{width:100%;min-width:0;min-height:50px;font-size:15px;padding:0 10px;white-space:nowrap;gap:7px}
-  .dock .btn svg{width:15px;height:15px}
+  .dock .btn{width:100%;min-width:0;min-height:52px;font-size:18px;padding:0 10px;white-space:nowrap;gap:8px}
+  .dock .btn svg{width:17px;height:17px}
   .dock .btn-ghost{background:rgba(250,248,244,.05)}
-  .page{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+  .page{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
   @media (min-width:900px){
     .dock{display:none}
     .page{padding-bottom:0}
@@ -585,7 +592,7 @@
   section{scroll-margin-top:64px}
   body.lock{overflow:hidden}
 </style>
-<link rel="stylesheet" href="assets/widget.css?v=20261225e">
+<link rel="stylesheet" href="assets/widget.css?v=20261226a">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -1526,6 +1533,6 @@
   });
 })();
 </script>
-<script src="assets/widget.js?v=20261225e"></script>
+<script src="assets/widget.js?v=20261226a"></script>
 </body>
 </html>
