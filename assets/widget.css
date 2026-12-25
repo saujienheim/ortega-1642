@@ -32,7 +32,7 @@ body.hv-lock{overflow:hidden}
 .hv-fab :focus-visible,.hv-fab:focus-visible{outline:2px solid rgba(201,164,92,.85);outline-offset:4px;border-radius:16px}
 
 /* 위: 배경 원·테두리 없이 투명 로봇만 — 은은한 골드 글로우 + 살짝 떠 있는 호흡 */
-.hv-fab-top{position:relative;z-index:3;display:block;width:64px;flex:0 0 auto;margin-bottom:-9px;pointer-events:none}
+.hv-fab-top{position:relative;z-index:3;display:block;width:64px;flex:0 0 auto;margin-bottom:-12px;pointer-events:none}
 .hv-fab-ic{
   display:block;width:64px;height:auto;border:0;border-radius:0;background:none;overflow:visible;
   filter:drop-shadow(0 4px 7px rgba(8,17,31,.46)) drop-shadow(0 0 7px rgba(231,211,166,.62));
@@ -50,7 +50,7 @@ body.hv-lock{overflow:hidden}
 /* 아래: 로봇이 살짝 걸치는 네이비·골드 배지 — (● 24시간 대기중!) / AI 상담 + 쉬머 */
 .hv-fab-txt{
   position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:0;margin-top:0;padding:6px 11px 6px;border-radius:13px;
+  gap:0;margin-top:0;padding:5px 8px 5px;border-radius:12px;
   border:1px solid rgba(201,164,92,.88);
   background:linear-gradient(155deg,#1B304D 0%,#0E1A2B 55%,#08111F 100%);
   line-height:1.1;text-align:center;white-space:nowrap;overflow:hidden;isolation:isolate;
@@ -64,15 +64,15 @@ body.hv-lock{overflow:hidden}
   animation:hvFabSheen 3s cubic-bezier(.4,0,.2,1) infinite;
 }
 .hv-fab-txt small{
-  position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;gap:3px;
-  font-size:9px;font-weight:800;letter-spacing:-.02em;color:#F1E0B8;text-shadow:0 0 8px rgba(231,211,166,.45);line-height:1.15;
+  position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  font-size:9.5px;font-weight:800;letter-spacing:-.01em;color:#F1E0B8;text-shadow:0 0 8px rgba(231,211,166,.45);line-height:1.15;
 }
 .hv-fab-live{
-  flex:0 0 auto;display:inline-block;width:5px;height:5px;border-radius:50%;background:#4be18a;border:0;
-  box-shadow:0 0 0 0 rgba(75,225,138,.6),0 0 6px rgba(75,225,138,.9);
+  flex:0 0 auto;display:inline-block;width:7px;height:7px;border-radius:50%;background:#4be18a;border:0;
+  box-shadow:0 0 0 0 rgba(75,225,138,.6),0 0 7px rgba(75,225,138,.9);
   animation:hvLivePulse 1.8s ease-in-out infinite;
 }
-.hv-fab-txt strong{position:relative;z-index:1;display:block;margin-top:1px;font-size:12.5px;font-weight:800;letter-spacing:-.01em;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.35);line-height:1.15}
+.hv-fab-txt strong{position:relative;z-index:1;display:block;margin-top:1px;font-size:11.5px;font-weight:800;letter-spacing:-.01em;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.35);line-height:1.15}
 
 /* 4각 반짝이 별 3개 (시차 twinkle) */
 .hv-fab-sparkle{
@@ -101,8 +101,8 @@ body.hv-lock{overflow:hidden}
   50%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}
 }
 @keyframes hvLivePulse{
-  0%,100%{box-shadow:0 0 0 0 rgba(75,225,138,.6),0 0 6px rgba(75,225,138,.85);opacity:1}
-  50%{box-shadow:0 0 0 4px rgba(75,225,138,0),0 0 10px rgba(75,225,138,.95);opacity:.7}
+  0%,100%{box-shadow:0 0 0 0 rgba(75,225,138,.6),0 0 7px rgba(75,225,138,.85);opacity:1}
+  50%{box-shadow:0 0 0 5px rgba(75,225,138,0),0 0 11px rgba(75,225,138,.95);opacity:.72}
 }
 @keyframes hvFabTwinkle{
   0%,100%{opacity:0;transform:scale(.25) rotate(0deg)}
@@ -467,6 +467,5 @@ body.hv-lock{overflow:hidden}
   .hv-switch::after,.hv-switch{transition:none}
   .hv-fab-ic,.hv-fab-live,.hv-fab-sparkle,.hv-fab-top::before{animation:none}
   .hv-fab-sheen::before{animation:none;display:none}
-  .hv-fab-top::before{opacity:.75}
   .hv-fab-sparkle{opacity:.9;transform:none}
 }
