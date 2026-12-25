@@ -1,7 +1,7 @@
 /* 대전 문창 와이즈 오르테가 1642 — 분양 안내 어시스턴트(AI) · 홍보관 방문예약 위젯
  * 외부 유료 API 없이 내장 규칙/키워드 기반으로 동작합니다.
  * 답변 데이터는 이 오르테가 1642 랜딩페이지(index.html)에 기록된 검증 정보만 사용합니다.
- * 방문예약은 달력·시간 선택 → 예약자 정보 입력 → FormSubmit AJAX(sinhwa9865@naver.com) 접수 확인으로 동작합니다.
+ * 방문예약은 달력·시간 선택 → 예약자 정보 입력 → FormSubmit AJAX(sh1986@naver.com) 접수 확인으로 동작합니다.
  */
 (function () {
   "use strict";
@@ -573,7 +573,7 @@
   var currentStep = 1;
   var lastCopyStr = "";
   var submitting = false;
-  var FORM_ENDPOINT = "https://formsubmit.co/ajax/sinhwa9865@naver.com";
+  var FORM_ENDPOINT = "https://formsubmit.co/ajax/sh1986@naver.com";
   var FORM_SUBJECT = "[오르테가 1642] 새 방문예약 접수";
   var COMPLEX_NAME = "대전 문창 와이즈 오르테가 1642";
   var viewYear = TODAY.getFullYear();
