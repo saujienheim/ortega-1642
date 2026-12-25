@@ -1,7 +1,7 @@
 /* 대전 문창 와이즈 오르테가 1642 — 분양 안내 어시스턴트(AI) · 홍보관 방문예약 위젯
  * 외부 유료 API 없이 내장 규칙/키워드 기반으로 동작합니다.
  * 답변 데이터는 이 오르테가 1642 랜딩페이지(index.html)에 기록된 검증 정보만 사용합니다.
- * 방문예약은 2단계(달력·시간 선택 → 대표번호 1555-1903 전화 연결)로 동작합니다.
+ * 방문예약은 달력·시간 선택 → 예약자 정보 입력 → FormSubmit AJAX(sinhwa9865@naver.com) 접수 확인으로 동작합니다.
  */
 (function () {
   "use strict";
@@ -16,6 +16,8 @@
   var ICON_SPARKLE = '<svg viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true"><path d="M12 0c.72 6.62 4.66 10.56 12 12-7.34 1.44-11.28 5.38-12 12-.72-6.62-4.66-10.56-12-12C7.34 10.56 11.28 6.62 12 0z" fill="currentColor"/></svg>';
   var AVATAR_SRC = "assets/ai-bot-cutout.webp";
   var ICON_PHONE = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>';
+  var ICON_CHECK = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11"/></svg>';
+  var ICON_PHONE_LG = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>';
   var ICON_MIC = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.8" width="6" height="10.6" rx="3"/><path d="M5.2 11a6.8 6.8 0 0 0 13.6 0"/><path d="M12 17.8v3.2"/></svg>';
   var ICON_SEND = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5.5"/><path d="M5.8 11.7L12 5.5l6.2 6.2"/></svg>';
 
@@ -180,7 +182,7 @@
         '<ol class="hv-steps" aria-label="예약 진행 단계">',
           '<li class="hv-step is-active" data-step="1" aria-current="step"><span class="hv-step-no">1</span><span class="hv-step-txt">일시 선택</span></li>',
           '<li class="hv-step-line" aria-hidden="true"></li>',
-          '<li class="hv-step" data-step="2"><span class="hv-step-no">2</span><span class="hv-step-txt">전화 연결</span></li>',
+          '<li class="hv-step" data-step="2"><span class="hv-step-no">2</span><span class="hv-step-txt">예약자 정보</span></li>',
         '</ol>',
         '<div class="hv-vm-body" id="hvVisitBody">',
           '<section class="hv-vm-step" id="hvStep1" aria-label="1단계 일시 선택">',
@@ -204,24 +206,45 @@
               '</div>',
             '</div>',
             '<p class="hv-vm-err" id="hvStep1Err" role="alert"></p>',
-            '<button type="button" class="hv-vm-primary" id="hvStep1Next" disabled>다음 · 방문 일정 확인</button>',
+            '<button type="button" class="hv-vm-primary" id="hvStep1Next" disabled>다음 · 예약자 정보 입력</button>',
           '</section>',
-          '<section class="hv-vm-step" id="hvStep2" aria-label="2단계 전화 연결" hidden>',
+          '<section class="hv-vm-step" id="hvStep2" aria-label="2단계 예약자 정보" hidden>',
             '<div class="hv-pickbar">',
               '<div class="hv-pickbar-txt"><span class="hv-pickbar-label">선택한 일시</span><strong id="hvPickSummary">—</strong></div>',
               '<button type="button" class="hv-pickbar-change" id="hvPickChange">변경</button>',
             '</div>',
-            '<div class="hv-callcard">',
-              '<p class="hv-callcard-lbl">홍보관 대표번호</p>',
-              '<a class="hv-callcard-tel" href="' + TEL_HREF + '">' + ICON_PHONE + TEL_TEXT + '</a>',
-              '<p class="hv-callcard-txt">선택하신 일시를 확인하시고 위 번호로 전화하시면 방문예약을 도와드립니다. 홍보관 관람은 사전 방문예약제로 운영됩니다.</p>',
-            '</div>',
-            '<div class="hv-vm-actions">',
-              '<button type="button" class="hv-vm-back" id="hvStep2Back">이전</button>',
-              '<a class="hv-vm-primary hv-vm-call" id="hvGoCall" href="' + TEL_HREF + '">' + ICON_PHONE + '전화로 방문예약</a>',
-            '</div>',
-            '<button type="button" class="hv-copy-btn" id="hvCopyPick">선택한 일시 복사</button>',
-            '<p class="hv-vm-note" id="hvCopyNote" role="status"></p>',
+            '<form id="hvVisitForm" novalidate>',
+              '<div class="hv-hp" aria-hidden="true"><label for="hvHoney">회사명</label><input id="hvHoney" name="_honey" type="text" tabindex="-1" autocomplete="off"></div>',
+              '<div class="hv-ul-field" id="hvFName">',
+                '<label for="hvName">예약자 성함</label>',
+                '<input id="hvName" type="text" placeholder="성함을 입력해 주세요" autocomplete="name" maxlength="20">',
+              '</div>',
+              '<div class="hv-ul-field" id="hvFPhone">',
+                '<label for="hvPhone">휴대폰 번호</label>',
+                '<input id="hvPhone" type="tel" inputmode="numeric" placeholder="010-0000-0000" autocomplete="tel" maxlength="13">',
+              '</div>',
+              '<label class="hv-consent-v2" for="hvAgree">',
+                '<input type="checkbox" id="hvAgree">',
+                '<span class="hv-chk" aria-hidden="true"></span>',
+                '<span class="hv-consent-txt">방문 상담 안내를 위한 개인정보 수집·이용에 동의합니다.</span>',
+              '</label>',
+              '<p class="hv-vm-err" id="hvErr" role="alert"></p>',
+              '<div class="hv-vm-actions">',
+                '<button type="button" class="hv-vm-back" id="hvStep2Back">이전</button>',
+                '<button type="submit" class="hv-vm-primary hv-vm-submit" id="hvSubmitBtn">사전 방문예약 접수하기</button>',
+              '</div>',
+            '</form>',
+          '</section>',
+          '<section class="hv-vm-step hv-done" id="hvStep3" aria-label="예약 접수 확인" hidden>',
+            '<div class="hv-done-ic" id="hvDoneIc"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11"/></svg></div>',
+            '<h4 class="hv-done-title" id="hvDoneTitle">방문예약이 접수되었습니다.</h4>',
+            '<p class="hv-done-sub" id="hvDoneSub">확인 후 대표번호 1555-1903으로 안내 연락드리겠습니다.</p>',
+            '<div class="hv-summary"><div><span>방문 희망일</span><b id="hvSumDate"></b></div><div><span>방문 희망시간</span><b id="hvSumTime"></b></div><div><span>예약자 성함</span><b id="hvSumName"></b></div><div><span>연락처</span><b id="hvSumPhone"></b></div></div>',
+            '<a class="hv-done-go" id="hvGoReserve" href="' + TEL_HREF + '">' + ICON_PHONE + '전화 문의 · ' + TEL_TEXT + '</a>',
+            '<button type="button" class="hv-done-copy" id="hvRetry" hidden>다시 시도</button>',
+            '<p class="hv-done-note" id="hvDoneNote" hidden></p>',
+            '<button type="button" class="hv-done-back" id="hvBackEdit" hidden>일정 수정하기</button>',
+            '<button type="button" class="hv-done-close" id="hvDoneClose" data-hv-close-visit>닫기</button>',
           '</section>',
         '</div>',
       '</section>',
@@ -248,9 +271,14 @@
   var stepsEl = root.querySelector(".hv-steps");
   var step1El = root.querySelector("#hvStep1");
   var step2El = root.querySelector("#hvStep2");
-  var copyPickBtn = root.querySelector("#hvCopyPick");
-  var copyNote = root.querySelector("#hvCopyNote");
-  var goCall = root.querySelector("#hvGoCall");
+  var step3El = root.querySelector("#hvStep3");
+  var form = root.querySelector("#hvVisitForm");
+  var nameField = root.querySelector("#hvFName");
+  var phoneField = root.querySelector("#hvFPhone");
+  var nameInput = root.querySelector("#hvName");
+  var phoneInput = root.querySelector("#hvPhone");
+  var agreeInput = root.querySelector("#hvAgree");
+  var errEl = root.querySelector("#hvErr");
   var step1Err = root.querySelector("#hvStep1Err");
   var calPrev = root.querySelector("#hvCalPrev");
   var calNext = root.querySelector("#hvCalNext");
@@ -263,6 +291,19 @@
   var pickChange = root.querySelector("#hvPickChange");
   var step1Next = root.querySelector("#hvStep1Next");
   var step2Back = root.querySelector("#hvStep2Back");
+  var doneTitle = root.querySelector("#hvDoneTitle");
+  var doneSub = root.querySelector("#hvDoneSub");
+  var sumName = root.querySelector("#hvSumName");
+  var sumPhone = root.querySelector("#hvSumPhone");
+  var sumDate = root.querySelector("#hvSumDate");
+  var sumTime = root.querySelector("#hvSumTime");
+  var backEdit = root.querySelector("#hvBackEdit");
+  var submitBtn = root.querySelector("#hvSubmitBtn");
+  var honeyInput = root.querySelector("#hvHoney");
+  var retryBtn = root.querySelector("#hvRetry");
+  var doneNote = root.querySelector("#hvDoneNote");
+  var doneIc = root.querySelector("#hvDoneIc");
+  var goReserve = root.querySelector("#hvGoReserve");
 
   /* 주제 버튼 */
   TOPICS.forEach(function (t) {
@@ -489,11 +530,7 @@
   function openVisit() {
     closeBot();
     hideMenu();
-    viewYear = TODAY.getFullYear();
-    viewMonth = TODAY.getMonth();
-    renderCal();
-    updateStep1State();
-    goStep(1);
+    if (completed) resetVisitForm();
     visitModal.hidden = false;
     syncLock();
     try { visitPanel.focus({ preventScroll: true }); } catch (e) { try { visitPanel.focus(); } catch (e2) {} }
@@ -501,7 +538,6 @@
   function closeVisit() {
     if (visitModal.hidden) return;
     visitModal.hidden = true;
-    goStep(1);
     syncLock();
   }
 
@@ -521,15 +557,36 @@
     else if (!botModal.hidden) closeBot();
   });
 
-  /* ───────── 방문예약 모달 (2단계 위저드: 달력·시간 선택 → 대표번호 전화 연결) ───────── */
+  /* ───────── 방문예약 폼 (2단계 위저드 + 접수 확인) ───────── */
   var selDate = "";
   var selTime = "";
+  var completed = false;
   var currentStep = 1;
+  var lastCopyStr = "";
+  var submitting = false;
+  var FORM_ENDPOINT = "https://formsubmit.co/ajax/sinhwa9865@naver.com";
+  var FORM_SUBJECT = "[오르테가 1642] 새 방문예약 접수";
+  var COMPLEX_NAME = "대전 문창 와이즈 오르테가 1642";
   var viewYear = TODAY.getFullYear();
   var viewMonth = TODAY.getMonth();
   var MAX_MONTHS = 6;
   var AM_SLOTS = ["10:00", "11:00", "12:00"];
   var PM_SLOTS = ["13:00", "14:00", "15:00", "16:00", "17:00", "18:00"];
+
+  function fmtPhone(d) {
+    if (d.indexOf("02") === 0) {
+      if (d.length > 6) return d.slice(0, 2) + "-" + d.slice(2, 6) + "-" + d.slice(6, 10);
+      if (d.length > 2) return d.slice(0, 2) + "-" + d.slice(2);
+      return d;
+    }
+    if (d.length > 7) return d.slice(0, 3) + "-" + d.slice(3, 7) + "-" + d.slice(7, 11);
+    if (d.length > 3) return d.slice(0, 3) + "-" + d.slice(3);
+    return d;
+  }
+  phoneInput.addEventListener("input", function () {
+    var d = phoneInput.value.replace(/\D/g, "").slice(0, 11);
+    phoneInput.value = fmtPhone(d);
+  });
 
   function fmtPick(iso, time) {
     return fmtShortDate(iso) + " · " + time;
@@ -593,7 +650,6 @@
     if (selDate && selTime) pickSummary.textContent = fmtPick(selDate, selTime);
     else if (selDate) pickSummary.textContent = fmtShortDate(selDate) + " · 시간 선택";
     else pickSummary.textContent = "—";
-    if (copyNote) copyNote.textContent = "";
   }
 
   function selectDate(iso) {
@@ -619,6 +675,7 @@
     currentStep = n;
     step1El.hidden = n !== 1;
     step2El.hidden = n !== 2;
+    step3El.hidden = n !== 3;
     var items = stepsEl.querySelectorAll(".hv-step");
     for (var i = 0; i < items.length; i++) {
       var s = +items[i].getAttribute("data-step");
@@ -655,10 +712,96 @@
   step1Next.addEventListener("click", function () {
     if (step1Next.disabled) return;
     goStep(2);
-    try { goCall.focus({ preventScroll: true }); } catch (e) {}
+    try { nameInput.focus({ preventScroll: true }); } catch (e) {}
   });
   pickChange.addEventListener("click", function () { goStep(1); });
   step2Back.addEventListener("click", function () { goStep(1); });
+
+  function resetVisitForm() {
+    form.reset();
+    selDate = "";
+    selTime = "";
+    completed = false;
+    lastCopyStr = "";
+    errEl.textContent = "";
+    step1Err.textContent = "";
+    [nameField, phoneField].forEach(function (f) { f.classList.remove("err"); });
+    step3El.classList.remove("is-success", "is-fallback");
+    retryBtn.hidden = true;
+    doneNote.hidden = true;
+    doneNote.textContent = "";
+    backEdit.hidden = true;
+    if (honeyInput) honeyInput.value = "";
+    setSubmitting(false);
+    viewYear = TODAY.getFullYear();
+    viewMonth = TODAY.getMonth();
+    buildTimeButtons();
+    renderCal();
+    updateStep1State();
+    goStep(1);
+  }
+
+  function setSubmitting(on) {
+    submitting = on;
+    submitBtn.disabled = on;
+    submitBtn.classList.toggle("is-loading", on);
+    submitBtn.setAttribute("aria-busy", on ? "true" : "false");
+    submitBtn.textContent = on ? "접수 중..." : "사전 방문예약 접수하기";
+    retryBtn.disabled = on;
+    retryBtn.textContent = on ? "접수 중..." : "다시 시도";
+    pickChange.disabled = on;
+    step2Back.disabled = on;
+  }
+
+  function fillSummary(data) {
+    sumName.textContent = data.name;
+    sumPhone.textContent = data.phone;
+    sumDate.textContent = fmtShortDate(data.date);
+    sumTime.textContent = data.time;
+  }
+
+  function showSuccess(data) {
+    completed = true;
+    step3El.classList.remove("is-fallback");
+    step3El.classList.add("is-success");
+    doneIc.innerHTML = ICON_CHECK;
+    doneTitle.textContent = "방문예약이 접수되었습니다.";
+    doneSub.textContent = "확인 후 대표번호 " + TEL_TEXT + "으로 안내 연락드리겠습니다.";
+    fillSummary(data);
+    goReserve.innerHTML = ICON_PHONE + "전화 문의 · " + TEL_TEXT;
+    goReserve.setAttribute("href", TEL_HREF);
+    retryBtn.hidden = true;
+    doneNote.hidden = true;
+    doneNote.textContent = "";
+    backEdit.hidden = true;
+    goStep(3);
+    try { goReserve.focus({ preventScroll: true }); } catch (e) {}
+  }
+
+  function showFallback(data, copied) {
+    step3El.classList.remove("is-success");
+    step3El.classList.add("is-fallback");
+    doneIc.innerHTML = ICON_PHONE_LG;
+    doneTitle.textContent = "방문예약 접수 연결이 원활하지 않습니다.";
+    doneSub.textContent = copied
+      ? "선택하신 방문 일정이 클립보드에 자동으로 복사되었습니다. 아래 버튼으로 전화 연결 후 말씀해 주시면 방문예약을 도와드립니다."
+      : "아래 버튼으로 전화 연결 후, 선택하신 일정과 성함·연락처를 말씀해 주시면 방문예약을 도와드립니다.";
+    fillSummary(data);
+    goReserve.innerHTML = ICON_PHONE + "전화로 방문예약 · " + TEL_TEXT;
+    goReserve.setAttribute("href", TEL_HREF);
+    retryBtn.hidden = false;
+    doneNote.hidden = false;
+    doneNote.textContent = "잠시 후 다시 시도하시거나, 전화로 바로 예약해 주세요.";
+    backEdit.hidden = false;
+    goStep(3);
+    try { goReserve.focus({ preventScroll: true }); } catch (e) {}
+  }
+
+  function fail(msg, fieldEl, focusEl) {
+    errEl.textContent = msg;
+    if (fieldEl) fieldEl.classList.add("err");
+    if (focusEl && focusEl.focus) { try { focusEl.focus(); } catch (e) {} }
+  }
 
   function copyText(text) {
     return new Promise(function (resolve) {
@@ -683,14 +826,90 @@
     });
   }
 
-  copyPickBtn.addEventListener("click", function () {
+  function buildPayload(data) {
+    return {
+      "단지명": COMPLEX_NAME,
+      "방문 희망일": fmtShortDate(data.date),
+      "방문 희망시간": data.time,
+      "예약자 성함": data.name,
+      "연락처": data.phone,
+      "_subject": FORM_SUBJECT,
+      "_template": "table",
+      "_captcha": "false",
+      "_honey": honeyInput ? honeyInput.value : ""
+    };
+  }
+
+  function submitVisit() {
+    if (submitting) return;
+    errEl.textContent = "";
+    [nameField, phoneField].forEach(function (f) { f.classList.remove("err"); });
+    var name = nameInput.value.trim();
+    var digits = phoneInput.value.replace(/\D/g, "");
+    if (name.length < 1) { fail("예약자 성함을 입력해 주세요.", nameField, nameInput); return; }
+    if (digits.length < 9 || digits.length > 11 || digits.charAt(0) !== "0") { fail("휴대폰 번호를 정확히 입력해 주세요. (예: 010-1234-5678)", phoneField, phoneInput); return; }
+    if (!agreeInput.checked) { fail("방문 상담 안내를 위한 개인정보 수집·이용에 동의해 주세요.", null, agreeInput); return; }
     if (!selDate || !selTime) { goStep(1); return; }
-    var text = "[대전 문창 와이즈 오르테가 1642 홍보관 방문 희망 일시] " + fmtDate(selDate) + " " + selTime;
-    copyText(text).then(function (ok) {
-      copyNote.textContent = ok
-        ? "선택한 일시가 복사되었습니다. 전화하실 때 참고해 주세요."
-        : "복사가 지원되지 않았습니다. 화면의 일시를 전화로 알려주세요.";
-    });
+
+    var data = { name: name, phone: phoneInput.value, date: selDate, time: selTime };
+    var copyStr = [
+      "[대전 문창 와이즈 오르테가 1642 홍보관 사전 방문 예약]",
+      "방문 희망일: " + fmtShortDate(data.date),
+      "방문 희망시간: " + data.time,
+      "예약자 성함: " + data.name,
+      "연락처: " + data.phone
+    ].join("\n");
+    lastCopyStr = copyStr;
+    var payload = buildPayload(data);
+    /* 클립보드 복사는 사용자 제스처(제출 클릭) 안에서 바로 시작해 두고, 전송 실패 시 폴백 안내에 사용 */
+    var copiedPromise = copyText(copyStr);
+    setSubmitting(true);
+
+    var finished = false;
+    var ctrl = ("AbortController" in window) ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 15000) : null;
+    function finish(ok) {
+      if (finished) return;
+      finished = true;
+      if (timer) clearTimeout(timer);
+      setSubmitting(false);
+      if (ok) {
+        showSuccess(data);
+      } else {
+        copiedPromise.then(function (copied) { showFallback(data, copied); });
+      }
+    }
+
+    try {
+      fetch(FORM_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify(payload),
+        signal: ctrl ? ctrl.signal : undefined
+      }).then(function (res) {
+        return res.json().catch(function () { return null; }).then(function (json) {
+          var good = !!(res.ok && json && (json.success === true || json.success === "true"));
+          finish(good);
+        });
+      }).catch(function () {
+        finish(false);
+      });
+    } catch (e) {
+      finish(false);
+    }
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    submitVisit();
+  });
+
+  retryBtn.addEventListener("click", function () {
+    submitVisit();
+  });
+
+  backEdit.addEventListener("click", function () {
+    goStep(1);
   });
 
   buildTimeButtons();
